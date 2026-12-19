@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b2545">
+<title>Un viaje para ti</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    min-height: 100dvh;
+    display: flex; justify-content: center; align-items: center;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,209,102,.35), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(76,201,240,.35), transparent 45%),
+      linear-gradient(160deg, #0b2545 0%, #3a0d4f 55%, #7a0e2e 100%);
+    font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+             max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* NIEVE */
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .flake {
+    position: absolute; top: -30px; color: #fff;
+    animation: fall linear infinite; will-change: transform;
+    text-shadow: 0 0 6px rgba(255,255,255,.85);
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-30px) translateX(0) rotate(0deg); }
+    100% { transform: translateY(110dvh) translateX(var(--drift, 0px)) rotate(720deg); }
+  }
+
+  /* ESCENA */
+  .scene {
+    width: min(96vw, 420px);
+    aspect-ratio: 340 / 540;
+    max-height: 92dvh;
+    position: relative; z-index: 2;
+  }
+  .card { width: 100%; height: 100%; position: relative; cursor: pointer; }
+
+  .face {
+    position: absolute; inset: 0;
+    border-radius: 28px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 30px 24px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12) inset;
+    overflow: hidden;
+    opacity: 0; transform: translateX(40px); pointer-events: none;
+    transition: opacity .5s ease, transform .55s cubic-bezier(.4,0,.2,1);
+  }
+  .face.active { opacity: 1; transform: translateX(0); pointer-events: auto; z-index: 5; }
+  .face.left   { opacity: 0; transform: translateX(-40px); pointer-events: none; }
+
+  /* Regalitos */
+  .gift {
+    position: absolute; font-size: 22px; opacity: .8; z-index: 3;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.4));
+    pointer-events: none;
+  }
+  .g1 { top: 18px; left: 16px; transform: rotate(-12deg); }
+  .g2 { top: 22px; left: 52px; transform: rotate(8deg); font-size: 17px; }
+  .g3 { bottom: 18px; right: 16px; transform: rotate(10deg); }
+  .g4 { bottom: 22px; right: 52px; transform: rotate(-8deg); font-size: 17px; }
+
+  /* ============ 1: PORTADA ============ */
+  .face-1 {
+    background:
+      radial-gradient(circle at 25% 15%, rgba(255,255,255,.25), transparent 50%),
+      radial-gradient(circle at 80% 90%, rgba(255,209,102,.45), transparent 55%),
+      linear-gradient(155deg, #ff3d5a 0%, #c9184a 45%, #5a0b3a 100%);
+    color: #fff;
+    border: 3px solid #ffd166;
+  }
+  .lights {
+    position: absolute; top: 0; left: 0; right: 0; height: 30px; z-index: 2;
+    background-image:
+      radial-gradient(circle, #ffd166 0 5px, transparent 6px),
+      radial-gradient(circle, #4cc9f0 0 5px, transparent 6px),
+      radial-gradient(circle, #3ddc97 0 5px, transparent 6px),
+      radial-gradient(circle, #ffffff 0 5px, transparent 6px);
+    background-size: 56px 30px;
+    background-repeat: repeat-x;
+    background-position: 0 0, 14px 0, 28px 0, 42px 0;
+  }
+  .face-1 .star {
+    font-size: 60px; color: #ffd166; line-height: 1; margin-top: 18px;
+    text-shadow: 0 0 22px rgba(255,209,102,.9);
+    animation: twinkle 2.4s ease-in-out infinite; z-index: 1;
+  }
+  @keyframes twinkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.15) rotate(12deg); } }
+  .face-1 .label {
+    font-size: 14px; letter-spacing: 3px; text-transform: uppercase;
+    background: #ffd166; color: #5a0b3a; font-weight: 800;
+    padding: 7px 14px; border-radius: 20px; margin: 16px 0 18px; z-index: 1;
+  }
+  .face-1 h1 {
+    font-size: clamp(40px, 12vw, 52px); font-weight: 900; line-height: 1.02;
+    text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,.35); z-index: 1;
+  }
+  .face-1 .sub {
+    font-size: clamp(20px, 6vw, 24px); text-align: center; line-height: 1.35; margin-top: 14px;
+    color: #ffe8c2; font-weight: 700; z-index: 1;
+  }
+  .face-1 .divider {
+    width: 90px; height: 4px; border-radius: 4px; margin: 22px auto;
+    background: linear-gradient(90deg, #4cc9f0, #ffd166, #3ddc97); z-index: 1;
+  }
+  .face-1 .hint { font-size: 17px; color: #fff; font-weight: 600; z-index: 1; }
+
+  /* ============ 2: NOTIFICACIÓN ============ */
+  .face-2 {
+    background:
+      radial-gradient(circle at 90% 10%, rgba(255,61,90,.45), transparent 50%),
+      radial-gradient(circle at 10% 95%, rgba(61,220,151,.35), transparent 55%),
+      linear-gradient(165deg, #12305a 0%, #2a1b5e 60%, #0f2d2a 100%);
+    color: #fff; border: 3px solid rgba(255,209,102,.7);
+    justify-content: center;
+  }
+  .status-bar {
+    position: absolute; top: 18px; left: 0; right: 0;
+    display: flex; justify-content: space-between; padding: 0 26px;
+    font-size: 15px; color: rgba(255,255,255,.85); font-weight: 700; z-index: 4;
+  }
+  .notif-title {
+    position: absolute; top: 56px; left: 0; right: 0; text-align: center;
+    font-size: 14px; color: #ffd166; letter-spacing: 2px;
+    text-transform: uppercase; font-weight: 800; z-index: 4;
+  }
+  .push {
+    width: 100%; position: relative; z-index: 4;
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 22px 20px;
+    background: rgba(255,255,255,.16);
+    border: 2px solid rgba(255,255,255,.28);
+    border-radius: 22px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 14px 34px rgba(0,0,0,.35);
+  }
+  .push-icon {
+    width: 60px; height: 60px; border-radius: 16px; flex-shrink: 0;
+    background: linear-gradient(135deg, #ff3d5a, #ffd166);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(255,61,90,.5);
+    font-size: 30px;
+  }
+  .push-from { font-size: 14px; color: #ffd166; font-weight: 800; margin-bottom: 5px; }
+  .push-title { font-size: 21px; font-weight: 800; margin-bottom: 6px; line-height: 1.25; }
+  .push-body { font-size: 17px; color: rgba(255,255,255,.92); line-height: 1.45; }
+  .push-body strong { color: #3ddc97; }
+
+  /* ============ 3: SANTA MARTA ============ */
+  .face-3 {
+    background: #0b2545;
+    color: #fff; padding: 0;
+    justify-content: flex-end;
+    border: 3px solid #ffd166;
+  }
+  .art { position: absolute; inset: 0; z-index: 0; background: #0b2545 center / cover no-repeat; }
+  .art svg { width: 100%; height: 100%; display: block; }
+  .art::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(11,37,69,.8) 84%, #0b2545 100%);
+  }
+  .face-3 .gift { z-index: 4; }
+  .dest-overlay {
+    position: relative; z-index: 4; width: 100%;
+    padding: 24px 22px 36px; text-align: center;
+  }
+  .dest-label {
+    font-size: 14px; letter-spacing: 3px; text-transform: uppercase;
+    color: #ffd166; font-weight: 800; margin-bottom: 8px;
+  }
+  .dest-name {
+    font-size: clamp(44px, 13vw, 60px); font-weight: 900; letter-spacing: 1px;
+    line-height: 1; text-shadow: 0 4px 18px rgba(0,0,0,.5);
+  }
+  .dest-sub { font-size: 19px; color: #bde8ff; margin-top: 10px; font-weight: 700; }
+  .dest-loc {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
+    font-size: 16px; font-weight: 700; color: #fff;
+    background: linear-gradient(90deg, #ff3d5a, #ffb36b);
+    padding: 8px 16px; border-radius: 22px;
+  }
+
+  /* ============ 4: FECHAS ============ */
+  .face-4 {
+    background:
+      radial-gradient(circle at 80% 10%, rgba(255,209,102,.4), transparent 50%),
+      radial-gradient(circle at 15% 90%, rgba(255,61,90,.35), transparent 55%),
+      linear-gradient(160deg, #0b3d4a 0%, #0b2545 55%, #2a1b5e 100%);
+    color: #fff; border: 3px solid #ffd166;
+  }
+  .ticket {
+    width: 100%; position: relative; z-index: 4;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffe8c2 100%);
+    color: #0b2545;
+    border-radius: 20px;
+    padding: 24px 20px;
+    box-shadow: 0 14px 40px rgba(0,0,0,.45);
+  }
+  .ticket::before, .ticket::after {
+    content: ""; position: absolute; width: 26px; height: 26px;
+    background: #0b3d4a; border-radius: 50%; top: 50%; transform: translateY(-50%);
+  }
+  .ticket::before { left: -13px; }
+  .ticket::after  { right: -13px; }
+  .ticket-head {
+    font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    color: #c9184a; font-weight: 800; text-align: center; margin-bottom: 16px;
+  }
+  .ticket-route { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ticket-city { flex: 1; text-align: center; }
+  .code { font-size: 40px; font-weight: 900; letter-spacing: 1px; line-height: 1; }
+  .city { font-size: 13px; color: #6b5b4b; letter-spacing: .5px; text-transform: uppercase; margin-top: 6px; font-weight: 700; }
+  .ticket-arrow { color: #ff3d5a; font-size: 26px; }
+  .ticket-line { border-top: 2px dashed #c9184a66; margin: 18px 0; }
+  .ticket-dates { display: flex; justify-content: space-between; gap: 10px; }
+  .ticket-date { flex: 1; text-align: center; }
+  .lbl { font-size: 12px; color: #c9184a; letter-spacing: 1px; text-transform: uppercase; font-weight: 800; margin-bottom: 4px; }
+  .val { font-size: 23px; font-weight: 800; line-height: 1.1; }
+  .day { font-size: 15px; color: #6b5b4b; margin-top: 4px; font-weight: 600; }
+  .ticket-foot {
+    margin-top: 18px; padding-top: 14px; border-top: 2px dashed #c9184a66;
+    font-size: 15px; text-align: center; color: #6b5b4b; font-weight: 700;
+  }
+
+  .btn-celebrate {
+    margin-top: 26px; padding: 18px 40px; border: none; border-radius: 32px;
+    background: linear-gradient(135deg, #ffd166 0%, #ff8c42 50%, #ff3d5a 100%);
+    color: #2a0a14; font-weight: 900; font-size: 20px; letter-spacing: .3px;
+    cursor: pointer; min-height: 60px; min-width: 60px;
+    box-shadow: 0 12px 30px rgba(255,61,90,.5);
+    transition: transform .2s; position: relative; z-index: 5;
+  }
+  .btn-celebrate:active { transform: scale(.95); }
+
+  /* Indicador */
+  .tap-dot {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #ffd166; box-shadow: 0 0 12px rgba(255,209,102,.9);
+    z-index: 15; pointer-events: none; transition: opacity .35s;
+    animation: dotPulse 1.8s ease-in-out infinite;
+  }
+  .tap-dot.hidden { opacity: 0; }
+  @keyframes dotPulse {
+    0%,100% { transform: translateX(-50%) scale(1); opacity: .6; }
+    50%     { transform: translateX(-50%) scale(1.5); opacity: 1; }
+  }
+
+  /* Confeti */
+  .confetti {
+    position: fixed; top: -20px; width: 10px; height: 14px; border-radius: 2px;
+    pointer-events: none; z-index: 30;
+    animation: confettiFall linear forwards; will-change: transform;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105dvh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Mensaje final */
+  .final-msg {
+    position: fixed; inset: 0; display: flex; justify-content: center; align-items: center;
+    background: rgba(11,37,69,.92); color: #fff; text-align: center;
+    font-size: 28px; font-weight: 800; padding: 24px;
+    opacity: 0; pointer-events: none; transition: opacity .5s;
+    z-index: 20; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .final-msg.show { opacity: 1; pointer-events: auto; }
+  .final-msg .icon { display: block; font-size: 80px; margin-bottom: 16px; }
+  .final-msg small { font-size: 20px; opacity: .9; display: block; margin-top: 10px; font-weight: 600; }
+  .btn-close {
+    margin-top: 26px; padding: 16px 36px; border: none; border-radius: 32px;
+    background: linear-gradient(135deg, #ffd166, #ff3d5a); color: #2a0a14;
+    font-weight: 900; font-size: 18px; cursor: pointer; min-height: 56px;
+  }
+
+  @media (max-height: 640px) {
+    .scene { width: min(84vw, 320px); aspect-ratio: 320 / 480; }
+    .face { padding: 22px 18px; }
+    .face-1 h1 { font-size: 38px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow"></div>
+
+<div class="scene">
+  <div class="card" id="card">
+
+    <!-- 1: PORTADA -->
+    <div class="face face-1 active" data-face="0">
+      <div class="lights"></div>
+      <span class="gift g1">🎁</span><span class="gift g2">🎄</span>
+      <span class="gift g3">🎁</span><span class="gift g4">🎈</span>
+      <div class="star">✦</div>
+      <div class="label">Navidad · Cumpleaños</div>
+      <h1>Feliz Navidad</h1>
+      <div class="sub">y también<br>¡feliz cumpleaños!</div>
+      <div class="divider"></div>
+      <div class="hint">Toca para abrir tu regalo 🎁</div>
+    </div>
+
+    <!-- 2: NOTIFICACIÓN -->
+    <div class="face face-2" data-face="1">
+      <span class="gift g1">🎁</span><span class="gift g2">✨</span>
+      <span class="gift g3">🎁</span><span class="gift g4">✨</span>
+      <div class="status-bar"><span>9:41</span><span>100%</span></div>
+      <div class="notif-title">Notificación</div>
+
+      <div class="push">
+        <div class="push-icon">✈️</div>
+        <div class="push-content">
+          <div class="push-from">🎁 Regalo</div>
+          <div class="push-title">Son unos tiquetes</div>
+          <div class="push-body"><strong>Ida y vuelta</strong>. Un viaje nos espera.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: SANTA MARTA -->
+    <div class="face face-3" data-face="2">
+      <!-- Si luego tienes una foto real, se pone en PHOTO_URL (ver script abajo) -->
+      <div class="art" id="art">
+        <svg viewBox="0 0 340 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <!-- cielo: azul profundo arriba, neblina cálida en el horizonte -->
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2f7fd0"/>
+              <stop offset=".35" stop-color="#7cc4ea"/>
+              <stop offset=".7" stop-color="#d9eff2"/>
+              <stop offset="1" stop-color="#ffe6c2"/>
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#fff8dc" stop-opacity="1"/>
+              <stop offset=".25" stop-color="#ffeeb0" stop-opacity=".7"/>
+              <stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6f9fb0"/>
+              <stop offset="1" stop-color="#bcd9d6"/>
+            </linearGradient>
+            <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3f7a62"/>
+              <stop offset="1" stop-color="#6aa083"/>
+            </linearGradient>
+            <!-- mar: turquesa claro cerca de la orilla, azul profundo al fondo -->
+            <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a6e6e4"/>
+              <stop offset=".25" stop-color="#3cc1c4"/>
+              <stop offset="1" stop-color="#0c6f8f"/>
+            </linearGradient>
+            <linearGradient id="shallow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7fe0d6" stop-opacity=".85"/>
+              <stop offset="1" stop-color="#2fb7c0" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="sand" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f4dcae"/>
+              <stop offset=".5" stop-color="#e9c48d"/>
+              <stop offset="1" stop-color="#d9a86c"/>
+            </linearGradient>
+            <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#5a3a1f"/>
+              <stop offset=".5" stop-color="#8a5f34"/>
+              <stop offset="1" stop-color="#5a3a1f"/>
+            </linearGradient>
+            <linearGradient id="frond" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4fae5a"/>
+              <stop offset="1" stop-color="#1e5e34"/>
+            </linearGradient>
+            <filter id="soft" x="-20%" y="-50%" width="140%" height="200%">
+              <feGaussianBlur stdDeviation="4"/>
+            </filter>
+            <filter id="grain" x="0" y="0" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="n"/>
+              <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.15  0 0 0 .35 0"/>
+              <feComposite in2="SourceGraphic" operator="in"/>
+            </filter>
+          </defs>
+
+          <!-- CIELO -->
+          <rect width="340" height="540" fill="url(#sky)"/>
+          <circle cx="262" cy="150" r="120" fill="url(#sunGlow)"/>
+          <circle cx="262" cy="150" r="14" fill="#fff8dc"/>
+
+          <!-- nubes suaves -->
+          <g fill="#ffffff" opacity=".85" filter="url(#soft)">
+            <ellipse cx="78" cy="96" rx="56" ry="11"/>
+            <ellipse cx="104" cy="86" rx="34" ry="13"/>
+            <ellipse cx="60" cy="88" rx="22" ry="9"/>
+            <ellipse cx="170" cy="60" rx="44" ry="8"/>
+            <ellipse cx="190" cy="52" rx="24" ry="9"/>
+          </g>
+
+          <!-- Sierra Nevada de Santa Marta (fondo y frente) -->
+          <path d="M0 230 L40 196 L70 210 L112 168 L150 200 L190 184 L228 214 L262 196 L300 222 L340 206 L340 270 L0 270 Z" fill="url(#mtnFar)" opacity=".9"/>
+          <path d="M0 246 L36 222 L74 240 L120 214 L168 240 L210 226 L256 246 L300 232 L340 244 L340 280 L0 280 Z" fill="url(#mtnNear)" opacity=".85"/>
+          <!-- neblina sobre el horizonte -->
+          <rect y="252" width="340" height="22" fill="#ffffff" opacity=".22" filter="url(#soft)"/>
+
+          <!-- MAR: capa profunda + zona clara de la orilla -->
+          <rect y="270" width="340" height="130" fill="url(#sea)"/>
+          <!-- reflejo del sol en el agua -->
+          <ellipse cx="262" cy="284" rx="46" ry="3" fill="#fff8dc" opacity=".7" filter="url(#soft)"/>
+          <ellipse cx="262" cy="296" rx="30" ry="2" fill="#fff8dc" opacity=".55" filter="url(#soft)"/>
+          <ellipse cx="258" cy="310" rx="18" ry="1.6" fill="#fff8dc" opacity=".4"/>
+          <!-- líneas de oleaje -->
+          <g fill="none" stroke="#e9fbff" stroke-linecap="round">
+            <path d="M20 292 Q 32 288 44 292" stroke-width="1.5" opacity=".5"/>
+            <path d="M120 304 Q 136 299 152 304" stroke-width="1.5" opacity=".45"/>
+            <path d="M40 322 Q 58 316 76 322" stroke-width="2" opacity=".4"/>
+            <path d="M190 336 Q 210 330 230 336" stroke-width="2" opacity=".35"/>
+            <path d="M80 356 Q 104 348 128 356" stroke-width="2" opacity=".35"/>
+          </g>
+          <!-- agua poco profunda cerca de la orilla -->
+          <rect y="372" width="340" height="28" fill="url(#shallow)"/>
+
+          <!-- espuma de la orilla -->
+          <path d="M0 384 Q 30 378 60 384 T 120 384 T 180 384 T 240 384 T 300 384 T 340 384" fill="none" stroke="#ffffff" stroke-width="3" opacity=".85" stroke-linecap="round"/>
+          <path d="M0 392 Q 40 387 80 392 T 160 392 T 240 392 T 340 392" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".6" stroke-linecap="round"/>
+
+          <!-- ARENA húmeda y seca -->
+          <path d="M0 396 Q 170 380 340 394 L340 540 L0 540 Z" fill="url(#sand)"/>
+          <path d="M0 396 Q 170 380 340 394 L340 404 Q 170 392 0 406 Z" fill="#c99a5f" opacity=".45"/>
+          <rect y="400" width="340" height="140" fill="#ffffff" opacity="0" filter="url(#grain)"/>
+          <rect y="396" width="340" height="144" fill="#8a5a2c" opacity=".12" style="mix-blend-mode:multiply"/>
+
+          <!-- sombras de palmeras sobre la arena -->
+          <ellipse cx="60" cy="478" rx="78" ry="9" fill="#7a4a1e" opacity=".22" filter="url(#soft)"/>
+          <ellipse cx="296" cy="500" rx="60" ry="8" fill="#7a4a1e" opacity=".2" filter="url(#soft)"/>
+
+          <!-- PALMERA izquierda -->
+          <path d="M44 470 C 52 400, 40 330, 52 262 L 58 262 C 50 330, 62 400, 55 470 Z" fill="url(#trunk)"/>
+          <g fill="#7a4e2a" opacity=".6">
+            <rect x="49" y="300" width="5" height="2" rx="1"/>
+            <rect x="48" y="330" width="5" height="2" rx="1"/>
+            <rect x="46" y="360" width="5" height="2" rx="1"/>
+            <rect x="47" y="390" width="5" height="2" rx="1"/>
+          </g>
+          <g transform="translate(55 262)">
+            <path d="M0 0 C -18 -14, -48 -14, -74 6 C -48 -4, -22 -2, 0 0 Z" fill="url(#frond)"/>
+            <path d="M0 0 C -14 -26, -36 -40, -58 -44 C -36 -32, -16 -18, 0 0 Z" fill="url(#frond)"/>
+            <path d="M0 0 C 14 -28, 36 -42, 60 -40 C 36 -30, 16 -18, 0 0 Z" fill="url(#frond)"/>
+            <path d="M0 0 C 20 -12, 46 -10, 72 8 C 46 0, 22 0, 0 0 Z" fill="url(#frond)"/>
+            <path d="M0 0 C -6 18, -22 34, -46 36 C -24 26, -10 14, 0 0 Z" fill="url(#frond)" opacity=".9"/>
+            <path d="M0 0 C 8 20, 22 30, 44 34 C 24 24, 12 12, 0 0 Z" fill="url(#frond)" opacity=".9"/>
+            <circle cx="-4" cy="6" r="4.5" fill="#5a3a1e"/>
+            <circle cx="5" cy="8" r="4.5" fill="#4a2f17"/>
+            <circle cx="0" cy="13" r="4" fill="#5a3a1e"/>
+          </g>
+
+          <!-- PALMERA derecha (más pequeña, para dar profundidad) -->
+          <path d="M296 470 C 304 420, 292 370, 300 318 L 305 318 C 298 370, 310 420, 302 470 Z" fill="url(#trunk)"/>
+          <g transform="translate(302 318) scale(.72)">
+            <path d="M0 0 C -18 -14, -48 -14, -74 6 C -48 -4, -22 -2, 0 0 Z" fill="url(#frond)"/>
+            <path d="M0 0 C -14 -26, -36 -40, -58 -44 C -36 -32, -16 -18, 0 0 Z" fill="url(#frond)"/>
+            <path d="M0 0 C 14 -28, 36 -42, 60 -40 C 36 -30, 16 -18, 0 0 Z" fill="url(#frond)"/>
+            <path d="M0 0 C 20 -12, 46 -10, 72 8 C 46 0, 22 0, 0 0 Z" fill="url(#frond)"/>
+            <circle cx="-3" cy="6" r="4" fill="#5a3a1e"/>
+            <circle cx="4" cy="8" r="4" fill="#4a2f17"/>
+          </g>
+        </svg>
+      </div>
+
+      <span class="gift g1">🌴</span><span class="gift g2">☀️</span>
+
+      <div class="dest-overlay">
+        <div class="dest-label">Tu destino</div>
+        <div class="dest-name">SANTA MARTA</div>
+        <div class="dest-sub">Caribe colombiano · mar y sol</div>
+        <div class="dest-loc">📍 Colombia</div>
+      </div>
+    </div>
+
+    <!-- 4: FECHAS -->
+    <div class="face face-4" data-face="3">
+      <span class="gift g1">🎁</span><span class="gift g2">🎉</span>
+      <span class="gift g3">🎁</span><span class="gift g4">🎉</span>
+
+      <div class="ticket">
+        <div class="ticket-head">✦ Billete de regalo ✦</div>
+
+        <div class="ticket-route">
+          <div class="ticket-city">
+            <div class="code">BOG</div>
+            <div class="city">Bogotá</div>
+          </div>
+          <div class="ticket-arrow">✈</div>
+          <div class="ticket-city">
+            <div class="code">SMR</div>
+            <div class="city">Santa Marta</div>
+          </div>
+        </div>
+
+        <div class="ticket-line"></div>
+
+        <div class="ticket-dates">
+          <div class="ticket-date">
+            <div class="lbl">Ida</div>
+            <div class="val">10 Ene</div>
+            <div class="day">domingo</div>
+          </div>
+          <div class="ticket-date">
+            <div class="lbl">Vuelta</div>
+            <div class="val">13 Ene</div>
+            <div class="day">miércoles</div>
+          </div>
+        </div>
+
+        <div class="ticket-foot">Tiquetes ida y vuelta · 2027</div>
+      </div>
+
+      <button class="btn-celebrate" id="celebrateBtn">🎉 Celebrar</button>
+    </div>
+
+  </div>
+
+  <div class="tap-dot" id="tapDot"></div>
+</div>
+
+<div class="final-msg" id="finalMsg">
+  <div>
+    <span class="icon">✈️</span>
+    ¡Buen viaje a Santa Marta!
+    <small>del 10 al 13 de enero</small>
+    <button class="btn-close" id="closeMsg">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  // Fotos de playa (las mismas de tu archivo original). Se prueba una por una;
+  // si ninguna carga, se muestra la playa dibujada como respaldo.
+  const BEACH_URLS = [
+    'https://images.unsplash.com/photo-1583536226002-2c0e6a9c3e1a?w=900&q=80',
+    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80',
+    'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=900&q=80',
+    'https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=900&q=80'
+  ];
+  const artEl = document.getElementById('art');
+  let urlIndex = 0;
+  function tryLoadImage() {
+    if (urlIndex >= BEACH_URLS.length) return;
+    const test = new Image();
+    test.onload = () => {
+      artEl.style.backgroundImage = `url('${BEACH_URLS[urlIndex]}')`;
+      artEl.querySelector('svg').style.display = 'none';
+    };
+    test.onerror = () => {
+      urlIndex++;
+      tryLoadImage();
+    };
+    test.src = BEACH_URLS[urlIndex];
+  }
+  tryLoadImage();
+
+  const card = document.getElementById('card');
+  const faces = document.querySelectorAll('.face');
+  const tapDot = document.getElementById('tapDot');
+  const finalMsg = document.getElementById('finalMsg');
+  const closeMsg = document.getElementById('closeMsg');
+  const celebrateBtn = document.getElementById('celebrateBtn');
+  const snowContainer = document.getElementById('snow');
+
+  let step = 0;
+  const TOTAL = 4;
+
+  function goTo(n) {
+    const newStep = Math.max(0, Math.min(TOTAL - 1, n));
+    if (newStep === step) return;
+    faces.forEach((face, i) => {
+      face.classList.remove('active', 'left');
+      if (i === newStep) face.classList.add('active');
+      else if (i < newStep) face.classList.add('left');
+    });
+    step = newStep;
+    tapDot.classList.toggle('hidden', step === TOTAL - 1);
+  }
+
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('#celebrateBtn')) return;
+    if (step < TOTAL - 1) goTo(step + 1);
+  });
+
+  celebrateBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    launchConfetti(140);
+    setTimeout(() => finalMsg.classList.add('show'), 500);
+  });
+
+  closeMsg.addEventListener('click', (e) => {
+    e.stopPropagation();
+    finalMsg.classList.remove('show');
+    goTo(0);
+  });
+
+  const COLORS = ['#ffd166','#ff3d5a','#3ddc97','#4cc9f0','#ffffff','#ff8c42','#c77dff'];
+  function launchConfetti(count) {
+    const total = window.innerWidth < 480 ? Math.floor(count * 0.7) : count;
+    for (let i = 0; i < total; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = COLORS[Math.floor(Math.random() * COLORS.length)];
+      c.style.animationDuration = (Math.random() * 1.6 + 1.8) + 's';
+      c.style.animationDelay = (Math.random() * 0.4) + 's';
+      c.style.width = (Math.random() * 8 + 7) + 'px';
+      c.style.height = (Math.random() * 10 + 9) + 'px';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4200);
+    }
+  }
+
+  const FLAKES = ['❄','❅','❆','✻','✼','✦','•','*'];
+  function createFlake() {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.textContent = FLAKES[Math.floor(Math.random() * FLAKES.length)];
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = (Math.random() * 14 + 10) + 'px';
+    f.style.animationDuration = (Math.random() * 3 + 3) + 's';
+    f.style.opacity = Math.random() * 0.5 + 0.4;
+    f.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+    snowContainer.appendChild(f);
+    setTimeout(() => f.remove(), 8000);
+  }
+  setInterval(createFlake, window.innerWidth < 480 ? 90 : 60);
+</script>
+</body>
+</html>
